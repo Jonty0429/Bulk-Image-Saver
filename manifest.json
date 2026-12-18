@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "图片批量下载 · 高清原图 Pro",
+  "short_name": "图片批量下载",
+  "version": "2.2.0",
+  "minimum_chrome_version": "114",
+  "homepage_url": "https://github.com/Jonty0429/Bulk-Image-Saver",
+  "description": "智能提取网页与社交平台正文高清原图，自动过滤头像、表情与缩略图，支持网格预览、Shift 连选、格式转换（JPG/PNG）与一键批量归档下载。",
+  "permissions": [
+    "downloads",
+    "scripting",
+    "activeTab",
+    "tabs",
+    "storage",
+    "webRequest",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "图片批量下载 · 高清原图 Pro",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

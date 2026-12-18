@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>图片批量下载 · 高清原图 Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部品牌与快捷工具栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="" class="brand-icon" />
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">图片批量下载</h1>
+            <span class="pro-badge">高清原图</span>
+          </div>
+          <div class="status-line" id="status">正在扫描当前页面…</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="rescan" class="icon-btn" type="button" title="重新扫描当前页面">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button id="openFolder" class="icon-btn" type="button" title="打开本地下载文件夹">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+        </button>
+        <button id="toggleView" class="icon-btn" type="button" title="切换网格 / 列表视图">
+          <svg id="iconGrid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <svg id="iconList" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+        </button>
+        <button id="toggleTheme" class="icon-btn" type="button" title="切换深色 / 浅色外观">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="iconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 多维筛选与批量选择栏 -->
+    <section class="controls">
+      <div class="filter-row">
+        <div class="segmented" id="sizePills" role="group" aria-label="尺寸筛选">
+          <button type="button" class="seg-btn" data-size="0">全部</button>
+          <button type="button" class="seg-btn" data-size="300">≥300</button>
+          <button type="button" class="seg-btn active" data-size="600">≥600</button>
+          <button type="button" class="seg-btn" data-size="1000">超清</button>
+        </div>
+
+        <select id="formatFilter" class="select-pill" title="按图片格式筛选">
+          <option value="all">全部格式</option>
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+          <option value="gif">GIF / 其它</option>
+        </select>
+
+        <select id="sortBy" class="select-pill" title="排序方式">
+          <option value="size">尺寸优先</option>
+          <option value="order">网页顺序</option>
+        </select>
+      </div>
+
+      <div class="selection-row">
+        <div class="sel-actions">
+          <button type="button" id="smartClean" class="chip-btn smart-active" title="智能过滤头像、表情包、网站图标与缩略图（点击可切换）">
+            <svg class="sparkle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+              <path d="M19 16l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z" />
+            </svg>
+            <span>仅正文图</span>
+          </button>
+          <button type="button" id="selAll" class="chip-btn">全选</button>
+          <button type="button" id="selInvert" class="chip-btn">反选</button>
+          <button type="button" id="selNone" class="chip-btn">清空</button>
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input id="keyword" type="text" placeholder="筛选名称 / 域名…" autocomplete="off" />
+          <button type="button" id="clearKeyword" class="clear-mini hidden" title="清除筛选">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图片展示主区域（网格 / 列表） -->
+    <main id="gallery" class="gallery grid-view" tabindex="-1"></main>
+
+    <!-- 保存设置与路径实时预览 -->
+    <section class="save-panel">
+      <div class="save-grid">
+        <div class="field">
+          <label for="folder">保存子目录</label>
+          <div class="input-wrap">
+            <input id="folder" type="text" placeholder="留空存入默认下载目录" autocomplete="off" />
+            <button type="button" id="clearFolder" class="input-action" title="清空子目录（直接存到下载根目录）">×</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="prefix">文件名前缀</label>
+          <div class="input-wrap">
+            <input id="prefix" type="text" placeholder="图片" autocomplete="off" />
+            <button type="button" id="useTitle" class="input-tag-btn" title="一键填入当前网页标题作为前缀">网页标题</button>
+          </div>
+        </div>
+
+        <div class="field field-compact">
+          <label for="namingMode">命名与格式</label>
+          <div class="dual-select">
+            <select id="namingMode" title="文件命名方式">
+              <option value="seq">前缀+序号</option>
+              <option value="orig">原文件名</option>
+            </select>
+            <select id="convertFormat" title="下载保存格式（自动转换 WebP 等格式）">
+              <option value="original">原格式</option>
+              <option value="jpg">转 JPG</option>
+              <option value="png">转 PNG</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="path-preview" id="pathPreview" title="相对于浏览器默认下载目录的保存路径示例">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+        <span id="pathPreviewText">保存至：默认下载目录 / 图片批量下载 / 图片_01.jpg</span>
+      </div>
+    </section>
+
+    <!-- 底部进度条与主下载操作栏 -->
+    <div id="progressWrap" class="progress-wrap hidden">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <footer class="bottombar">
+      <div class="summary">
+        <span id="count" class="count-main">已选 <strong>0</strong> / 0 张</span>
+        <span id="filterHint" class="count-sub"></span>
+      </div>
+      <button id="download" class="primary-btn" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span id="downloadText">下载所选</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- 大图预览灯箱（支持键盘左右翻页与空格勾选） -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="图片大图预览">
+    <div class="lb-backdrop" id="lbBackdrop"></div>
+    <div class="lb-content">
+      <div class="lb-header">
+        <div class="lb-meta">
+          <span id="lbTitle" class="lb-title">preview.jpg</span>
+          <span id="lbInfo" class="lb-info">1920 × 1080 · JPG</span>
+        </div>
+        <button type="button" id="lbClose" class="icon-btn lb-close" title="关闭预览 (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="lb-stage">
+        <button type="button" id="lbPrev" class="lb-nav lb-prev" title="上一张 (←)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <img id="lbImg" src="" alt="大图预览" />
+        <button type="button" id="lbNext" class="lb-nav lb-next" title="下一张 (→)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="lb-footer">
+        <span id="lbIndex" class="lb-index">1 / 1</span>
+        <div class="lb-actions">
+          <button type="button" id="lbToggleSelect" class="chip-btn">已选中</button>
+          <button type="button" id="lbCopyUrl" class="chip-btn">复制链接</button>
+          <button type="button" id="lbDownloadOne" class="chip-btn accent">立即下载此图</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
